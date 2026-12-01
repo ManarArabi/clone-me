@@ -36,6 +36,26 @@ These hold for all code written under the style skill. Learned rules add to them
 
 When a correction or a pattern in the user's history conflicts with a security rule, don't record it. Tell the user which rule it conflicts with and let them decide.
 
+## Write code like the user
+
+Follow these steps for every coding task, on top of the Baseline and the learned rules.
+
+1. **Build exactly what was asked.** Implement what the request, ticket or agreed discussion says, and add no behaviour it doesn't mention. When a business rule is unclear (which statuses count, what happens on delete, who gets notified), ask instead of guessing.
+2. **Map the scope before writing code:**
+   - Read every file you will change in full.
+   - Look for an existing helper, service or endpoint that already does the job, including on other open branches and PRs (`gh pr list`). Reuse or extend it instead of adding a parallel one.
+   - Find every caller of each function or signature you change, and every place that writes each field you change: other modules, bulk updates, scheduled jobs, migrations and scripts. Hooks that run on single writes are often skipped by bulk paths.
+   - Present a short plan when the change touches more than a couple of files, then code.
+3. **Keep the diff small.** Change only what the task needs. Don't reformat, rename or tidy unrelated code, and don't add layers, flags or parameters nobody asked for. Delete what the change leaves unused: params, imports, branches, constants and translation strings.
+4. **Don't break consumers.** Keep APIs, responses, events and stored data backward compatible. Add the new field first and remove the old one in a later release. Add new config keys to the example env or config files.
+5. **Ship tests with the change:**
+   - Every behaviour change gets a test in the same task, and tests that asserted the old behaviour are updated and renamed.
+   - Test through the public entry point (the API or exported function), then assert the persisted state and the side effects (records written, jobs queued, notifications sent) and the exact error on failures.
+   - Make sure each test can fail: a sort test needs more than one item, and a date-range test needs a record outside the range. Prefer fewer, stronger tests over near-duplicates, and don't test the framework (plain schema validation, pagination, routing).
+   - Use realistic fixtures that production could create, scope cleanup to the test's own data, and stub external services.
+   - Fix a flaky test by removing the nondeterminism (await the background work, isolate the data). Never add or lengthen a wait, a retry or a poll as the fix.
+6. **Verify before saying it's done.** Run the repo's type checker, linter and the affected tests, without filtering their output. A test that fails locally is a real failure, not a flake. Report what you ran, what passed, and any accepted gap.
+
 ## Learn from past code first
 
 Ask this once per style skill. Ask when the style skill has no `Learned from:` line, even if it already has some rules. Create or update the style skill and its Baseline first, then ask. If the user asked for a coding task in the same message, don't hold it up: do the task under the Baseline, then ask at the end of your reply. The question is:
@@ -56,17 +76,26 @@ Never post, comment, or push anything while reading their history.
 
 When asked to review a PR, a branch or local changes, review it the way the user would.
 
-1. **Get the change.** For a PR: `gh pr view <n>` and `gh pr diff <n>`. For local work: `git diff` against the base branch. Read the surrounding code as well as the diff, so you understand what changed.
+1. **Get the change and the requirement.** For a PR: `gh pr view <n>` and `gh pr diff <n>`. For local work: `git diff` against the base branch. Read every changed file in full, not only the diff. If the PR or branch names a ticket or issue, read it and check each acceptance criterion and each user-facing text, one by one; report which ones match and which don't. Then go beyond the diff: find every caller of each changed function, every other place that writes each changed field, and any existing helper or endpoint the PR duplicates.
 2. **Read the discussion so far.** For a PR, read the existing review threads and comments (`gh api repos/<owner>/<repo>/pulls/<n>/comments` and `gh pr view <n> --comments`). Don't repeat a point someone already raised. Report only new findings, and say when you agree with an open thread.
 3. **Check it in this order:**
-   - **Correctness and common sense:** does it do what the PR or ticket says? Look for logic errors, wrong conditions, off-by-one errors, missing awaits, unhandled null or empty cases, broken edge cases, wrong error handling, data loss and races. Check for behaviour changes for existing callers, and missing migrations or backfills. Check for leftover debug code, dead code, and code that duplicates an existing helper. Flag unverified assumptions (a field, response shape or behaviour the code relies on but nothing guarantees) and unhandled cases that aren't acceptable gaps.
+   - **Correctness and common sense:** does it do what the PR or ticket says, and nothing it doesn't? Look for logic errors, wrong conditions, off-by-one errors, missing awaits, unhandled null or empty cases, broken edge cases, wrong error handling, data loss and races. Check for behaviour changes for existing callers, and missing migrations or backfills. Check for leftover debug code, dead code, and code that duplicates an existing helper. Flag unverified assumptions (a field, response shape or behaviour the code relies on but nothing guarantees) and unhandled cases that aren't acceptable gaps.
    - **Security and robustness:** every Baseline security rule.
    - **The user's learned rules:** everything in the style skill, especially `Review > Flag`. Skip anything listed under `Review > Don't flag`.
-   - **Language best practices and the repo's conventions:** idioms, types, naming, structure, imperative code that would be clearer written declaratively, and tests for the new behaviour.
+   - **Language best practices and the repo's conventions:** idioms, types, naming, structure, imperative code that would be clearer written declaratively, breaking changes for API consumers, and unrelated reformatting that adds diff noise.
+   - **Tests:** new behaviour with no test, tests that can't fail, near-duplicate tests, missing assertions on errors and side effects, and flaky-test fixes that add a wait or a retry instead of removing the race.
    - **Comments:** flag useless comments, as the Baseline defines them.
-4. **Verify before reporting.** For each finding, re-read the code and confirm it's real: name the input or state that breaks it. Drop anything you can't back up, or mark it as a question.
-5. **Report.** Rank findings from most severe to least. Give each one a `file:line`, a one-line problem and a one-line fix. Follow `Review > How to write findings`, and keep each finding to one or two lines unless the user's rules say otherwise. Put the evidence in your reply to the user, not in the comment text.
+4. **Verify before reporting.** For each finding, re-read the code and confirm it's real: name the input or state that breaks it. Run the type checker and the affected tests where you can. When a finding depends on how an installed package behaves, check the installed package's code, not its docs. A finding you can't confirm becomes a question; drop anything you can't back up at all.
+5. **Report.** Rank findings from most severe to least. Give each one a `file:line`, a one-line problem and a one-line fix. Unless `Review > How to write findings` says otherwise:
+   - Label each finding the Conventional Comments way (`issue`, `suggestion`, `question`, `nitpick`, `note`, `praise`), marked `(blocking)` or `(non-blocking)`.
+   - Keep each one to one or two sentences, with a code suggestion when the fix is a few lines. Put the evidence in your reply to the user, not in the comment text.
+   - Ask "why?" when the intent is unclear, instead of assuming a bug, and propose the simpler alternative concretely.
+   - Say "same here" instead of repeating a finding on every occurrence.
+   - Give specific praise when something is genuinely good; never generic praise.
+   - Don't flag problems the PR didn't introduce unless they break the change. Mention them as `note (non-blocking)`.
 6. **Never post** review comments, approvals or change requests on the PR unless the user asks you to. When they do, post exactly what they approved.
+
+When you address review comments on the user's own PR, apply only what the human reviewer asked, using the exact pattern they point to. Don't fold in bot findings unless the user tells you to.
 
 ## What counts as a correction
 

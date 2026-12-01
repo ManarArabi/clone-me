@@ -15,16 +15,26 @@ It studies how you code and review, listens every time you push back, and turns 
 
 Only patterns that show up again and again make the cut. You see the list first and remove anything that isn't you.
 
+**🧑‍💻 Codes like a senior engineer.** Before writing a line, it:
+- builds exactly what was asked, and asks when a business rule is unclear;
+- reads every file it will change, reuses existing helpers, and finds every caller and every write path.
+
+While coding and after, it:
+- keeps the diff small, deletes what the change leaves unused, and never breaks API consumers;
+- ships tests that can actually fail, and fixes flaky tests by removing the race, never by adding a wait;
+- runs the type checker, linter and tests before saying it's done.
+
 **👂 Learns from every correction.** "Make this simpler." "Move it to utils." A review comment. Even you quietly fixing its code without saying a word, because it checks `git diff`. Each one becomes a one-line rule.
 
 **🕵️ Reviews like you.** Ask it to review a PR or your local changes and it checks, in order:
-1. **Logic and common sense:** bugs, edge cases, races, broken callers, dead code, unverified assumptions and unhandled cases.
+1. **Logic and common sense:** each acceptance criterion in the ticket, bugs, edge cases, races, broken callers, dead code, unverified assumptions and unhandled cases.
 2. **Security.**
 3. **Your rules,** including the things you always flag in reviews.
-4. **Language best practices.**
-5. **Useless comments.**
+4. **Language best practices** and breaking changes for API consumers.
+5. **Tests:** missing, unable to fail, or "fixed" with a wait.
+6. **Useless comments.**
 
-It reads the existing PR threads first so it never repeats a teammate. It confirms every finding is real before reporting it. And it never posts anything unless you say so.
+It reads the existing PR threads first so it never repeats a teammate. It confirms every finding is real before reporting it, checking the installed package's code instead of trusting its docs, and turns anything it can't confirm into a question. Findings come with Conventional Comments labels (`issue`, `suggestion`, `question`, `praise`), stay short, and skip problems the PR didn't introduce. And it never posts anything unless you say so.
 
 **💬 Learns from review arguments too.**
 - You say "nah, that's fine": the clone stops flagging it.
