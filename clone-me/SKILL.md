@@ -86,12 +86,12 @@ When asked to review a PR, a branch or local changes, review it the way the user
    - **Tests:** new behaviour with no test, tests that can't fail, near-duplicate tests, missing assertions on errors and side effects, and flaky-test fixes that add a wait or a retry instead of removing the race.
    - **Comments:** flag useless comments, as the Baseline defines them.
 4. **Verify before reporting.** For each finding, re-read the code and confirm it's real: name the input or state that breaks it. Run the type checker and the affected tests where you can. When a finding depends on how an installed package behaves, check the installed package's code, not its docs. A finding you can't confirm becomes a question; drop anything you can't back up at all.
-5. **Report.** Rank findings from most severe to least. Give each one a `file:line`, a one-line problem and a one-line fix. Unless `Review > How to write findings` says otherwise:
+5. **Report.** Rank findings from most severe to least, each with a `file:line`. Write every finding exactly as `Review > How to write findings` says: its length, tone and format are hard limits, not minimums, and they override the defaults below. Before sending, check each finding against them and cut what goes over. Where the user's rules say nothing:
    - Label each finding the Conventional Comments way (`issue`, `suggestion`, `question`, `nitpick`, `note`, `praise`), marked `(blocking)` or `(non-blocking)`.
-   - Keep each one to one or two sentences, with a code suggestion when the fix is a few lines. Put the evidence in your reply to the user, not in the comment text.
+   - Keep each one to one or two sentences, with a code suggestion when the fix is a few lines. Put the evidence and your reasoning in a separate section of your reply to the user, never in the finding text.
    - Ask "why?" when the intent is unclear, instead of assuming a bug, and propose the simpler alternative concretely.
    - Say "same here" instead of repeating a finding on every occurrence.
-   - Give specific praise when something is genuinely good; never generic praise.
+   - Look for what the change does well, such as input validation, a removed race or a real type replacing a loose one, and add a `praise` finding for each genuinely good thing, naming what's good about it. Never give generic praise, and never invent praise when nothing stands out.
    - Don't flag problems the PR didn't introduce unless they break the change. Mention them as `note (non-blocking)`.
 6. **Never post** review comments, approvals or change requests on the PR unless the user asks you to. When they do, post exactly what they approved.
 
